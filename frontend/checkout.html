@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checkout – ShopWave</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ── Navbar ─────────────────────────────── -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="/">Shop<span>Wave</span></a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="/cart.html">🛒 Cart</a></li>
+      </ul>
+      <ul class="navbar-nav nav-auth"></ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Page Header ────────────────────────── -->
+<div class="bg-white border-bottom py-3">
+  <div class="container">
+    <h2 class="fw-800 mb-0" style="font-weight:800">Checkout</h2>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+
+    <!-- Not logged in -->
+    <div id="loginPrompt" class="empty-state d-none">
+      <div class="icon">🔒</div>
+      <h4>Please login to checkout</h4>
+      <a href="/login.html" class="btn btn-primary mt-3">Login / Register</a>
+    </div>
+
+    <!-- Step Indicator -->
+    <div class="step-indicator" id="stepIndicator">
+      <div class="step active" id="step1Label">
+        <div class="step-num">1</div>
+        <span>Shipping</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" id="step2Label">
+        <div class="step-num">2</div>
+        <span>Payment</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" id="step3Label">
+        <div class="step-num">3</div>
+        <span>Confirm</span>
+      </div>
+    </div>
+
+    <div id="checkoutContent" class="d-none">
+      <div class="row g-4">
+
+        <!-- Left: Form -->
+        <div class="col-lg-7">
+
+          <!-- STEP 1: Shipping -->
+          <div id="stepShipping" class="checkout-card">
+            <h5 class="fw-700 mb-4" style="font-weight:700">📦 Shipping Information</h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Full Name *</label>
+                <input id="shipName" type="text" class="form-control" placeholder="John Doe" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Phone</label>
+                <input id="shipPhone" type="tel" class="form-control" placeholder="+1 234 567 8900" />
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold">Address *</label>
+                <input id="shipAddress" type="text" class="form-control" placeholder="123 Main Street" required />
+              </div>
+              <div class="col-md-5">
+                <label class="form-label fw-semibold">City *</label>
+                <input id="shipCity" type="text" class="form-control" placeholder="New York" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label fw-semibold">State</label>
+                <input id="shipState" type="text" class="form-control" placeholder="NY" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">ZIP Code</label>
+                <input id="shipZip" type="text" class="form-control" placeholder="10001" />
+              </div>
+            </div>
+            <button class="btn btn-primary mt-4 px-5 fw-bold" onclick="nextStep(2)">
+              Continue to Payment →
+            </button>
+          </div>
+
+          <!-- STEP 2: Payment (mock) -->
+          <div id="stepPayment" class="checkout-card d-none">
+            <h5 class="fw-700 mb-4" style="font-weight:700">💳 Payment Details</h5>
+            <div class="alert alert-info d-flex align-items-center gap-2 mb-4">
+              <span>ℹ️</span>
+              <small>This is a demo. No real payment is processed.</small>
+            </div>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label fw-semibold">Card Number</label>
+                <input type="text" class="form-control" value="4242 4242 4242 4242" readonly />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Expiry</label>
+                <input type="text" class="form-control" value="12/27" readonly />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">CVV</label>
+                <input type="text" class="form-control" value="123" readonly />
+              </div>
+            </div>
+            <div class="d-flex gap-3 mt-4">
+              <button class="btn btn-outline-dark px-4" onclick="nextStep(1)">← Back</button>
+              <button class="btn btn-primary px-5 fw-bold" onclick="nextStep(3)">Review Order →</button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Review & Place Order -->
+          <div id="stepReview" class="checkout-card d-none">
+            <h5 class="fw-700 mb-4" style="font-weight:700">✅ Review Your Order</h5>
+            <div id="reviewItems" class="mb-4"></div>
+            <div class="border rounded-3 p-3 mb-4 bg-light">
+              <div class="fw-semibold mb-2">📦 Shipping to:</div>
+              <div id="reviewAddress" class="text-muted small"></div>
+            </div>
+            <div class="d-flex gap-3">
+              <button class="btn btn-outline-dark px-4" onclick="nextStep(2)">← Back</button>
+              <button class="btn btn-accent px-5 fw-bold" onclick="placeOrder()" id="placeOrderBtn">
+                Place Order 🎉
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 4: Confirmation -->
+          <div id="stepConfirm" class="checkout-card d-none text-center">
+            <div class="confirm-icon">✅</div>
+            <h3 class="fw-800 mb-2" style="font-weight:800">Order Placed!</h3>
+            <p class="text-muted mb-2">Thank you for your order. You'll receive a confirmation soon.</p>
+            <p class="mb-4"><strong>Order ID:</strong> <span id="orderId" class="text-primary"></span></p>
+            <div class="d-flex gap-3 justify-content-center flex-wrap">
+              <a href="/" class="btn btn-primary px-5">Continue Shopping</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Summary -->
+        <div class="col-lg-5" id="summaryPanel">
+          <div class="order-summary">
+            <h5>Cart Summary</h5>
+            <div id="summaryItems" class="mb-3"></div>
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span id="summSubtotal"></span>
+            </div>
+            <div class="summary-row">
+              <span>Shipping</span>
+              <span id="summShipping" class="text-success fw-semibold"></span>
+            </div>
+            <div class="summary-row">
+              <span>Tax (8%)</span>
+              <span id="summTax"></span>
+            </div>
+            <div class="summary-row total">
+              <span>Total</span>
+              <span id="summTotal"></span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── Toast Container ───────────────────── -->
+<div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+<footer class="bg-dark text-white text-center py-4 mt-5">
+  <p class="mb-0 opacity-75">© 2024 ShopWave. All rights reserved.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+<script>
+  let cartData = [];
+  let currentStep = 1;
+
+  async function init() {
+    if (!Auth.isLoggedIn()) {
+      document.getElementById('stepIndicator').classList.add('d-none');
+      document.getElementById('loginPrompt').classList.remove('d-none');
+      return;
+    }
+    try {
+      cartData = await apiFetch('/cart');
+      if (!cartData.length) { window.location.href = '/cart.html'; return; }
+      document.getElementById('checkoutContent').classList.remove('d-none');
+      renderSummary();
+    } catch (e) {
+      showToast(e.message, 'danger');
+    }
+  }
+
+  function renderSummary() {
+    const subtotal = cartData.reduce((s, i) => s + i.product.price * i.qty, 0);
+    const shipping = subtotal >= 50 ? 0 : 9.99;
+    const tax      = subtotal * 0.08;
+    const total    = subtotal + shipping + tax;
+
+    document.getElementById('summaryItems').innerHTML = cartData.map(i =>
+      `<div class="summary-row">
+        <span class="text-truncate me-2" style="max-width:160px">${i.product.name} ×${i.qty}</span>
+        <span>${fmt(i.product.price * i.qty)}</span>
+      </div>`).join('');
+
+    document.getElementById('summSubtotal').textContent = fmt(subtotal);
+    document.getElementById('summShipping').textContent = shipping === 0 ? 'FREE' : fmt(shipping);
+    document.getElementById('summTax').textContent      = fmt(tax);
+    document.getElementById('summTotal').textContent    = fmt(total);
+  }
+
+  function nextStep(step) {
+    if (step === 2) {
+      // Validate shipping
+      if (!document.getElementById('shipName').value.trim() ||
+          !document.getElementById('shipAddress').value.trim() ||
+          !document.getElementById('shipCity').value.trim()) {
+        showToast('Please fill in all required shipping fields.', 'danger');
+        return;
+      }
+    }
+
+    if (step === 3) {
+      // Populate review
+      const addr = `${document.getElementById('shipName').value}, ${document.getElementById('shipAddress').value}, ${document.getElementById('shipCity').value} ${document.getElementById('shipState').value} ${document.getElementById('shipZip').value}`;
+      document.getElementById('reviewAddress').textContent = addr;
+      document.getElementById('reviewItems').innerHTML = cartData.map(i =>
+        `<div class="d-flex justify-content-between mb-2 small">
+          <span>${i.product.name} ×${i.qty}</span>
+          <strong>${fmt(i.product.price * i.qty)}</strong>
+        </div>`).join('');
+    }
+
+    // Update step UI
+    currentStep = step;
+    ['Shipping','Payment','Review'].forEach((name, idx) => {
+      const label = document.getElementById(`step${idx+1}Label`);
+      label.className = 'step' + (idx+1 < step ? ' done' : idx+1 === step ? ' active' : '');
+    });
+
+    document.getElementById('stepShipping').classList.toggle('d-none', step !== 1);
+    document.getElementById('stepPayment').classList.toggle('d-none', step !== 2);
+    document.getElementById('stepReview').classList.toggle('d-none', step !== 3);
+    document.getElementById('stepConfirm').classList.toggle('d-none', step !== 4);
+    document.getElementById('summaryPanel').classList.toggle('d-none', step === 4);
+  }
+
+  async function placeOrder() {
+    const btn = document.getElementById('placeOrderBtn');
+    btn.disabled = true;
+    btn.textContent = 'Placing order…';
+
+    const shippingInfo = {
+      name:    document.getElementById('shipName').value.trim(),
+      address: document.getElementById('shipAddress').value.trim(),
+      city:    document.getElementById('shipCity').value.trim(),
+      state:   document.getElementById('shipState').value.trim(),
+      zip:     document.getElementById('shipZip').value.trim(),
+      phone:   document.getElementById('shipPhone').value.trim()
+    };
+
+    try {
+      const result = await apiFetch('/orders', {
+        method: 'POST',
+        body: JSON.stringify({ shippingInfo })
+      });
+      document.getElementById('orderId').textContent = result.order.id.slice(0, 8).toUpperCase();
+      nextStep(4);
+      document.getElementById('stepIndicator').classList.add('d-none');
+      refreshCartBadge();
+    } catch (e) {
+      showToast(e.message, 'danger');
+      btn.disabled = false;
+      btn.textContent = 'Place Order 🎉';
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shopping Cart – ShopWave</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ── Navbar ─────────────────────────────── -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="/">Shop<span>Wave</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+        <li class="nav-item"><a class="nav-link active" href="/cart.html">🛒 Cart <span class="cart-badge cart-count" style="display:none">0</span></a></li>
+      </ul>
+      <ul class="navbar-nav nav-auth"></ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Page Header ────────────────────────── -->
+<div class="bg-white border-bottom py-3">
+  <div class="container">
+    <h2 class="fw-800 mb-0" style="font-weight:800">🛒 Shopping Cart</h2>
+  </div>
+</div>
+
+<!-- ── Cart Content ───────────────────────── -->
+<section class="py-5">
+  <div class="container">
+
+    <!-- Not logged in -->
+    <div id="loginPrompt" class="empty-state d-none">
+      <div class="icon">🔒</div>
+      <h4>Please login to view your cart</h4>
+      <a href="/login.html" class="btn btn-primary mt-3">Login / Register</a>
+    </div>
+
+    <!-- Loading -->
+    <div id="loadingState" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="mt-3 text-muted">Loading cart…</p>
+    </div>
+
+    <!-- Empty cart -->
+    <div id="emptyCart" class="empty-state d-none">
+      <div class="icon">🛒</div>
+      <h4>Your cart is empty</h4>
+      <p>Add some products to get started.</p>
+      <a href="/" class="btn btn-primary mt-3">Browse Products</a>
+    </div>
+
+    <!-- Cart items -->
+    <div id="cartContent" class="d-none">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span id="itemCount" class="fw-semibold text-muted"></span>
+            <button class="btn btn-outline-danger btn-sm" onclick="clearCart()">🗑 Clear All</button>
+          </div>
+          <div id="cartItems"></div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="order-summary">
+            <h5>Order Summary</h5>
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span id="subtotal"></span>
+            </div>
+            <div class="summary-row">
+              <span>Shipping</span>
+              <span id="shipping" class="text-success fw-semibold"></span>
+            </div>
+            <div class="summary-row">
+              <span>Tax (8%)</span>
+              <span id="tax"></span>
+            </div>
+            <div class="summary-row total">
+              <span>Total</span>
+              <span id="total"></span>
+            </div>
+            <button class="btn btn-accent w-100 mt-4 py-3 fw-bold fs-6" onclick="goCheckout()">
+              Proceed to Checkout →
+            </button>
+            <a href="/" class="btn btn-outline-dark w-100 mt-2">← Continue Shopping</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── Toast Container ───────────────────── -->
+<div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+<!-- ── Footer ────────────────────────────── -->
+<footer class="bg-dark text-white text-center py-4 mt-5">
+  <p class="mb-0 opacity-75">© 2024 ShopWave. All rights reserved.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+<script>
+  let cartData = [];
+
+  async function loadCart() {
+    if (!Auth.isLoggedIn()) {
+      document.getElementById('loadingState').classList.add('d-none');
+      document.getElementById('loginPrompt').classList.remove('d-none');
+      return;
+    }
+
+    try {
+      cartData = await apiFetch('/cart');
+      document.getElementById('loadingState').classList.add('d-none');
+
+      if (!cartData.length) {
+        document.getElementById('emptyCart').classList.remove('d-none');
+        return;
+      }
+
+      document.getElementById('cartContent').classList.remove('d-none');
+      renderCart();
+    } catch (e) {
+      showToast(e.message, 'danger');
+    }
+  }
+
+  function renderCart() {
+    const container = document.getElementById('cartItems');
+
+    container.innerHTML = cartData.map(item => `
+      <div class="cart-item" id="item_${item.productId}">
+        <div class="d-flex gap-3 align-items-start">
+          <a href="/product.html?id=${item.productId}">
+            <img src="${item.product.image}" alt="${item.product.name}" />
+          </a>
+          <div class="flex-grow-1">
+            <div class="item-name mb-1">${item.product.name}</div>
+            <div class="text-muted small mb-2">${item.product.category}</div>
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <div class="qty-control">
+                <button onclick="updateQty('${item.productId}', ${item.qty - 1})">−</button>
+                <span>${item.qty}</span>
+                <button onclick="updateQty('${item.productId}', ${item.qty + 1})">+</button>
+              </div>
+              <div class="item-price fs-5">${fmt(item.product.price * item.qty)}</div>
+              <button class="btn btn-sm btn-outline-danger" onclick="removeItem('${item.productId}')">Remove</button>
+            </div>
+          </div>
+        </div>
+      </div>`).join('');
+
+    updateSummary();
+    refreshCartBadge();
+  }
+
+  function updateSummary() {
+    const subtotal  = cartData.reduce((s, i) => s + i.product.price * i.qty, 0);
+    const shipping  = subtotal >= 50 ? 0 : 9.99;
+    const tax       = subtotal * 0.08;
+    const total     = subtotal + shipping + tax;
+
+    document.getElementById('itemCount').textContent = `${cartData.length} item(s)`;
+    document.getElementById('subtotal').textContent  = fmt(subtotal);
+    document.getElementById('shipping').textContent  = shipping === 0 ? 'FREE' : fmt(shipping);
+    document.getElementById('tax').textContent       = fmt(tax);
+    document.getElementById('total').textContent     = fmt(total);
+  }
+
+  async function updateQty(productId, qty) {
+    try {
+      await apiFetch('/cart/' + productId, { method: 'PUT', body: JSON.stringify({ qty }) });
+      if (qty <= 0) {
+        cartData = cartData.filter(i => i.productId !== productId);
+      } else {
+        cartData.find(i => i.productId === productId).qty = qty;
+      }
+      if (!cartData.length) location.reload();
+      else renderCart();
+    } catch (e) {
+      showToast(e.message, 'danger');
+    }
+  }
+
+  async function removeItem(productId) {
+    try {
+      await apiFetch('/cart/' + productId, { method: 'DELETE' });
+      cartData = cartData.filter(i => i.productId !== productId);
+      if (!cartData.length) location.reload();
+      else renderCart();
+      showToast('Item removed from cart.');
+    } catch (e) {
+      showToast(e.message, 'danger');
+    }
+  }
+
+  async function clearCart() {
+    if (!confirm('Clear all items from cart?')) return;
+    try {
+      await apiFetch('/cart', { method: 'DELETE' });
+      location.reload();
+    } catch (e) {
+      showToast(e.message, 'danger');
+    }
+  }
+
+  function goCheckout() {
+    window.location.href = '/checkout.html';
+  }
+
+  loadCart();
+</script>
+</body>
+</html>
